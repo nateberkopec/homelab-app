@@ -48,7 +48,7 @@ jobs:
         run: .homelab-app/bin/contract homelab-app:candidate
 
       - name: Push to GHCR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

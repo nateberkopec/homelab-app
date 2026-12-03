@@ -38,7 +38,7 @@ jobs:
       packages: write
 ```
 
-It builds the image with the contract label, runs the contract, and on pushes to `main` publishes `ghcr.io/<owner>/<repo>:main` and `:sha-<commit>`. Homelab watches `:main` and deploys new digests within about 5 minutes. App repos hold no homelab credentials.
+It builds the image with the contract label, runs the contract, and on `main` (push or manual run) publishes `ghcr.io/<owner>/<repo>:main` and `:sha-<commit>`. Homelab watches `:main` and deploys new digests within about 5 minutes. App repos hold no homelab credentials.
 
 ## Starting a new app
 
