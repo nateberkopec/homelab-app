@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+image="${1:?usage: contract <image> [homelab.json]}"
+manifest="${2:-homelab.json}"
+
+fail() {
+  echo "contract: FAIL: $*" >&2
+  exit 1
+}
+
+pass() {
+  echo "contract: ok: $*"
+}
+
+[ -f "$manifest" ] || fail "$manifest is missing"
+port="$(jq -er '.port | numbers' "$manifest")" || fail "$manifest needs a numeric port"
+health_path="$(jq -er '.health_path | strings | select(startswith("/"))' "$manifest")" || fail "$manifest needs a health_path starting with /"
+secrets=()
+while IFS= read -r name; do
+  secrets+=("$name")
+done < <(jq -r '(.secrets // [])[]' "$manifest")
+pass "manifest port=$port health_path=$health_path secrets=${#secrets[@]}"
+
+arch="$(docker image inspect -f '{{.Architecture}}' "$image")"
+[ "$arch" = "arm64" ] || fail "image is $arch, homelab runs arm64"
+pass "arm64"
+
+uid="$(docker run --rm --entrypoint id "$image" -u)" || fail "could not run 'id -u' in the image"
+[ "$uid" = "1000" ] || fail "image runs as uid $uid, homelab volumes are owned by uid 1000"
+pass "runs as uid 1000"
+
+env_args=()
+for name in ${secrets[@]+"${secrets[@]}"}; do
+  env_args+=(-e "$name=contract-placeholder")
+done
+
+container="$(docker run -d -p "127.0.0.1::$port" ${env_args[@]+"${env_args[@]}"} "$image")"
+trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+host_port="$(docker port "$container" "$port/tcp" | head -1 | sed 's/.*://')"
+
+for _ in $(seq 1 60); do
+  code="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$host_port$health_path" || true)"
+  if [[ "$code" =~ ^2 ]]; then
+    pass "GET $health_path returned $code"
+    exit 0
+  fi
+  if [ "$(docker inspect -f '{{.State.Running}}' "$container")" != "true" ]; then
+    docker logs "$container" >&2 || true
+    fail "container exited before $health_path answered"
+  fi
+  sleep 1
+done
+
+docker logs "$container" >&2 || true
+fail "GET $health_path did not return 2xx on port $port within 60s (last status: ${code:-none})"

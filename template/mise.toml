@@ -1,0 +1,24 @@
+[env]
+_.file = ".env"
+BUNDLE_PATH = "vendor/bundle"
+
+[tools]
+ruby = "4.0"
+
+[deps.bundler]
+auto = true
+
+[tasks.serve]
+description = "Start the development server"
+run = "bundle exec puma -b tcp://127.0.0.1:8080 config.ru"
+
+[tasks.lint]
+description = "Run standardrb"
+run = "bundle exec standardrb"
+
+[tasks.contract]
+description = "Build the image and check the homelab contract"
+run = """
+docker build -t __APP__:contract .
+curl -fsSL https://raw.githubusercontent.com/nateberkopec/homelab-app/main/bin/contract | bash -s -- __APP__:contract
+"""

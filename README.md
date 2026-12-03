@@ -1,0 +1,44 @@
+# homelab-app
+
+The contract every app on Nate's homelab follows, plus the shared build workflow and a starter template.
+
+Homelab side: `nateberkopec/homelab` (`tofu/nomad/apps.tf`, `mise run app-new`, `mise run app-check`).
+
+## The contract
+
+`bin/contract <image>` passes when the image:
+
+1. Has an `homelab.json` in the repo root naming its `port`, `health_path`, and `secrets`.
+2. Is built for `arm64`.
+3. Runs as uid 1000, so it can write to its `/data` volume.
+4. Starts with only the declared secrets set (to placeholder values), listens on `0.0.0.0:<port>`, and answers `GET <health_path>` with 2xx within 60 seconds.
+
+```json
+{
+  "port": 8080,
+  "health_path": "/health",
+  "secrets": ["EXA_API_KEY"],
+  "data": true
+}
+```
+
+`data: true` gives the app a persistent, backed-up directory at `/data`.
+
+## Build and deploy
+
+App repos call the shared workflow:
+
+```yaml
+jobs:
+  publish:
+    uses: nateberkopec/homelab-app/.github/workflows/publish.yml@main
+    permissions:
+      contents: read
+      packages: write
+```
+
+It builds the image, runs the contract, and on pushes to `main` publishes `ghcr.io/<owner>/<repo>:main` and `:sha-<commit>`. Homelab watches `:main` and deploys new digests within about 5 minutes. App repos hold no homelab credentials.
+
+## Starting a new app
+
+From the homelab repo: `mise run app-new <name>`. It copies `template/`, creates the GitHub repo, waits for the first image, and opens the homelab PR.
