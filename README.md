@@ -31,7 +31,7 @@ App repos call the shared workflow:
 ```yaml
 jobs:
   publish:
-    uses: nateberkopec/homelab-app/.github/workflows/publish.yml@main
+    uses: nateberkopec/homelab-app/.github/workflows/publish.yml@<sha> # main
     permissions:
       contents: read
       packages: write

@@ -30,7 +30,7 @@ jobs:
 
   publish:
     needs: [lint]
-    uses: nateberkopec/homelab-app/.github/workflows/publish.yml@main
+    uses: nateberkopec/homelab-app/.github/workflows/publish.yml@d8ebc47c796964da3cdb7dd4fd6da3f69ce3b038 # main
     permissions:
       contents: read
       packages: write
