@@ -2,5 +2,6 @@
   "port": 8080,
   "health_path": "/health",
   "secrets": [],
-  "data": false
+  "data": false,
+  "env": {}
 }
