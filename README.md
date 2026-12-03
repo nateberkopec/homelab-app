@@ -8,7 +8,7 @@ Homelab side: `nateberkopec/homelab` (`tofu/nomad/apps.tf`, `mise run app-new`, 
 
 `bin/contract <image>` passes when the image:
 
-1. Has an `homelab.json` in the repo root naming its `port`, `health_path`, and `secrets`.
+1. Has a `homelab.json` in the repo root naming its `port`, `health_path`, `secrets`, and `data`, copied into the image label `org.nateberkopec.homelab.contract`. Homelab reads the label to configure the app.
 2. Is built for `arm64`.
 3. Runs as uid 1000, so it can write to its `/data` volume.
 4. Starts with only the declared secrets set (to placeholder values), listens on `0.0.0.0:<port>`, and answers `GET <health_path>` with 2xx within 60 seconds.
@@ -37,7 +37,7 @@ jobs:
       packages: write
 ```
 
-It builds the image, runs the contract, and on pushes to `main` publishes `ghcr.io/<owner>/<repo>:main` and `:sha-<commit>`. Homelab watches `:main` and deploys new digests within about 5 minutes. App repos hold no homelab credentials.
+It builds the image with the contract label, runs the contract, and on pushes to `main` publishes `ghcr.io/<owner>/<repo>:main` and `:sha-<commit>`. Homelab watches `:main` and deploys new digests within about 5 minutes. App repos hold no homelab credentials.
 
 ## Starting a new app
 

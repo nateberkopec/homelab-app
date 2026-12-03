@@ -19,6 +19,6 @@ run = "bundle exec standardrb"
 [tasks.contract]
 description = "Build the image and check the homelab contract"
 run = """
-docker build -t __APP__:contract .
+docker build -t __APP__:contract --label "org.nateberkopec.homelab.contract=$(jq -c . homelab.json)" .
 curl -fsSL https://raw.githubusercontent.com/nateberkopec/homelab-app/main/bin/contract | bash -s -- __APP__:contract
 """

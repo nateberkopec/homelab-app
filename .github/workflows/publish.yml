@@ -38,7 +38,7 @@ jobs:
           EXTRA_BUILD_ARGS: ${{ inputs.build_args }}
         run: |
           set -euo pipefail
-          args=(--file "$DOCKERFILE" --tag homelab-app:candidate)
+          args=(--file "$DOCKERFILE" --tag homelab-app:candidate --label "org.nateberkopec.homelab.contract=$(jq -c . homelab.json)")
           while IFS= read -r line; do
             [ -n "$line" ] && args+=(--build-arg "$line")
           done <<< "$EXTRA_BUILD_ARGS"
