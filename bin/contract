@@ -34,6 +34,9 @@ uid="$(docker run --rm --entrypoint id "$image" -u)" || fail "could not run 'id 
 pass "runs as uid 1000"
 
 env_args=()
+while IFS= read -r pair; do
+  env_args+=(-e "$pair")
+done < <(jq -r '(.env // {}) | to_entries[] | "\(.key)=\(.value)"' "$manifest")
 for name in ${secrets[@]+"${secrets[@]}"}; do
   env_args+=(-e "$name=contract-placeholder")
 done

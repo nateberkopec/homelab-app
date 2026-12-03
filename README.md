@@ -8,21 +8,22 @@ Homelab side: `nateberkopec/homelab` (`tofu/nomad/apps.tf`, `mise run app-new`, 
 
 `bin/contract <image>` passes when the image:
 
-1. Has a `homelab.json` in the repo root naming its `port`, `health_path`, `secrets`, and `data`, copied into the image label `org.nateberkopec.homelab.contract`. Homelab reads the label to configure the app.
+1. Has a `homelab.json` in the repo root naming its `port`, `health_path`, `secrets`, `data`, and non-secret `env`, copied into the image label `org.nateberkopec.homelab.contract`. Homelab reads the label to configure the app.
 2. Is built for `arm64`.
 3. Runs as uid 1000, so it can write to its `/data` volume.
-4. Starts with only the declared secrets set (to placeholder values), listens on `0.0.0.0:<port>`, and answers `GET <health_path>` with 2xx within 60 seconds.
+4. Starts with only its declared `env` and secrets set (secrets get placeholder values), listens on `0.0.0.0:<port>`, and answers `GET <health_path>` with 2xx within 60 seconds.
 
 ```json
 {
   "port": 8080,
   "health_path": "/health",
   "secrets": ["EXA_API_KEY"],
-  "data": true
+  "data": true,
+  "env": {"TZ": "Asia/Tokyo"}
 }
 ```
 
-`data: true` gives the app a persistent, backed-up directory at `/data`.
+`data: true` gives the app a persistent, backed-up directory at `/data`. `env` is set in the contract check and in production, so the app must start with exactly these values.
 
 ## Build and deploy
 
